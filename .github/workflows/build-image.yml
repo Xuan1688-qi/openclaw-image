@@ -1,0 +1,24 @@
+name: Build and Export OpenClaw Image
+on:
+  workflow_dispatch: 
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30  
+    steps:
+      - name: Configure Docker mirror
+        run: |
+          echo "registry-mirrors=[\"https://hub-mirror.c.163.com\"]" | sudo tee /etc/docker/daemon.json
+          sudo systemctl daemon-reload
+          sudo systemctl restart docker
+      - name: Pull OpenClaw image
+        run: docker pull openclaw/openclaw:latest
+      - name: Save image to tar
+        run: docker save -o openclaw-latest.tar openclaw/openclaw:latest
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openclaw-image
+          path: openclaw-latest.tar
+          chunk-size: 100MB 
